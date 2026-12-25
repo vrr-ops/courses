@@ -54,7 +54,7 @@ if (k) {
     var d = e.data;
     if (d === "vrr-ready") { setTimeout(fin, 300); return; }
     if (d && d.type === "vrr-attente" && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) && HEX.test(d.haut) && HEX.test(d.bas)) {
-      try { localStorage.setItem("qui", JSON.stringify({ k: k, titre: String(d.titre || "").slice(0, 40) })); } catch (x) {}
+      if (!/[?&](apercu|vue)=/.test(location.search)) try { localStorage.setItem("qui", JSON.stringify({ k: k, titre: String(d.titre || "").slice(0, 40) })); } catch (x) {}
       setTimeout(function () { f.style.background = d.haut; document.querySelector('meta[name="theme-color"]').content = d.haut; document.documentElement.style.background = document.body.style.background = d.bas; }, 1200);
     }
   }); setTimeout(fin, 45000);
