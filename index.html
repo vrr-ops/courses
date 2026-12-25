@@ -29,6 +29,14 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(sa
 #splash .qt.h{opacity:0}
 #splash .qt b{display:block;font-size:17px;font-style:italic;font-weight:600;line-height:1.35}
 #splash .qt span{display:block;font-size:12px;opacity:.6;margin-top:6px;letter-spacing:.03em}
+#splash.th{justify-content:flex-end;gap:6px;padding-bottom:calc(34px + env(safe-area-inset-bottom));box-sizing:border-box}
+@media (display-mode:standalone){html.th>body>iframe,html.th #splash{height:100vh}}
+#splash.th .bv{position:relative;z-index:1;font-size:21px;margin:0 0 2px;text-shadow:0 0 8px #000,0 0 3px #000}#splash.th .dt{order:0}
+#splash.th img,#splash.th .bar{display:none}
+#splash iframe{padding:0;pointer-events:none;background:none}
+#splash.th .dt,#splash.th .qt{position:relative;z-index:1;opacity:1;text-shadow:0 0 8px #000,0 0 3px #000}
+#splash.th .qt{margin-top:0;min-height:66px}#splash.th .qt span{opacity:.85}
+#splash.th .qt.h{opacity:0}
 @keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 </style>
@@ -36,6 +44,12 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(sa
 <body>
 <div id="splash"><div class="dt" id="dt"></div><div class="bv">Bienvenue</div><img src="icon-512.png" alt="Van Rysel Roubaix"><div class="bar"><i></i></div><div class="qt" id="qt"></div></div>
 <script>
+// Écran d'attente personnalisé : envoyé par l'appli pour un lien donné, gardé sur l'appareil, affiché sans script (iframe isolée)
+var kk = new URLSearchParams(location.search).get("k"), AT = null, HEX = /^#[0-9a-f]{6}$/i;
+try { if (!kk) kk = localStorage.getItem("k"); AT = JSON.parse(localStorage.getItem("attente") || "null"); } catch (e) {}
+if (AT && !(AT.k === kk && typeof AT.doc === "string" && HEX.test(AT.fond) && HEX.test(AT.haut) && HEX.test(AT.bas))) AT = null;
+var teinte = function (fond, haut) { document.documentElement.className = "th"; document.documentElement.style.background = document.body.style.background = fond; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = haut; };
+if (AT) { (function () { var s = document.getElementById("splash"), i = document.createElement("iframe"); i.setAttribute("sandbox", ""); i.title = ""; i.srcdoc = AT.doc; s.className = "th"; s.style.background = AT.fond; s.insertBefore(i, s.firstChild); teinte(AT.fond, AT.fond); if (AT.titre) s.querySelector(".bv").textContent = AT.titre; })(); }
 try { document.getElementById("dt").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, function (c) { return c.toUpperCase(); }); } catch (e) {}
 try { var QT = [["Caresser les pédales", 1], ["Faire le métier", 1], ["Faire le portier", 1], ["Sortir en chasse-patate", 1], ["Se refaire la cerise", 1], ["Avoir un bon de sortie", 1], ["Ne pas passer un pont de chemin de fer", 1], ["Avoir la socquette légère", 1], ["Pédaler avec les oreilles", 1], ["Avoir les jambes lourdes", 1], ["Prendre un éclat", 1], ["Tricoter", 1], ["Faire l’accordéon", 1], ["Monter dans l’autobus", 1], ["Bâcher", 1], ["Avoir de la laine sous les ongles", 1], ["Déposer ses adversaires", 1], ["Faire le bourrin", 1], ["Fumer la pipe", 1], ["Faire rougir le onze dents", 1], ["Descendre comme un fer à repasser", 1], ["Être dans la mafia", 1], ["Sucer la roue", 1], ["Mettre la plaque", 1], ["Allez, allez, gamin !", 0], ["Il a mis une mine !", 0], ["Ça frotte dans le peloton !", 0], ["Il est dans le dur…", 0], ["Il a les jambes qui piquent.", 0], ["Il fait l’élastique…", 0], ["Ça va se jouer à la pédale !", 0], ["Il a pris un coup de bambou.", 0], ["Il a envoyé du lourd !", 0], ["Ça part de loin, très loin !", 0], ["Il met tout le monde dans le rouge.", 0], ["Le vent de face, ça use les bonhommes.", 0], ["Une course de bonhomme !", 0], ["Il est sur la jante.", 0], ["Il ne lâche rien, il s’arrache !", 0], ["Tout à bloc !", 0], ["Il a trouvé l’ouverture !", 0], ["Les pavés, ça ne pardonne pas.", 0], ["Ça sent la poudre !", 0], ["Bordure ! Il faut être devant !", 0], ["Il a sauté dans la bonne roue.", 0], ["Il a coincé dans la bosse…", 0], ["Il roule à l’économie.", 0], ["Le moteur tourne rond aujourd’hui !", 0], ["Attention à la fringale !", 0], ["C’est l’heure de vérité !", 0], ["You are your own limit", 2], ["Don’t make excuses. Make progress.", 2], ["Don’t call it a dream, call it a plan", 2], ["Dream it, believe it, achieve it.", 2], ["Om te winnen moet je de eerste zijn", 2], ["The pain you feel today will be the strength you feel tomorrow", 2], ["It never gets easier, you just get better", 2], ["It’s just a hill, get over it", 2], ["Vooruit met de geit!", 2], ["Nie neute, nie pleuje", 2], ["Be stronger than your excuses", 2], ["Never satisfied", 2], ["I can and I will", 2], ["The only time you fail is when you stop trying", 2], ["Dream it, wish it, do it", 2], ["It all seems impossible until you do it", 2], ["The best view comes after the hardest climb", 2], ["Push yourself, because no one is going to do it for you", 2], ["One speed is all you need", 2], ["Who dares, wins", 2], ["If it were easy, everyone would do it", 2], ["One team, one dream!", 2], ["Pain is temporary, quitting lasts forever", 2], ["Beast mode on", 2], ["Pedal, damn it!", 2], ["Power on!", 2], ["Built by hard work", 2], ["Difficult roads often lead to beautiful destinations", 2], ["The results you achieve will be in direct proportion to the effort you apply", 2], ["Pedal power", 2], ["Sometimes it’s not how good you are, but how bad you want it", 2], ["The only time you should ever look back is to see how far you’ve come", 2], ["Don’t stop when you’re tired. Stop when you’re done.", 2], ["Hard work beats talent when talent doesn’t work hard", 2], ["Wake up, kick ass, repeat", 2], ["Never give up", 2], ["Don’t stop when it hurts, stop when you’re done", 2], ["Successful people never worry about what other people are doing", 2], ["I will win", 2], ["Champions believe in themselves", 2], ["Play harder", 2], ["Don’t let fatigue make a coward out of you", 2], ["No pain, no gain", 2], ["Koers is koers!", 3], ["Hij rijdt op karakter!", 3]];
   for (var qa = QT.length - 1; qa > 0; qa--) { var qb = Math.floor(Math.random() * (qa + 1)), qc = QT[qa]; QT[qa] = QT[qb]; QT[qb] = qc; }
@@ -47,9 +61,14 @@ try { if (k) localStorage.setItem("k", k); else k = localStorage.getItem("k"); }
 if (k) {
   var f = document.createElement("iframe");
   f.src = EXEC + "?k=" + encodeURIComponent(k);
-  f.allow = "clipboard-write";
+  f.allow = "clipboard-write"; if (AT) f.style.background = AT.haut;
   var t0 = Date.now(), fin = function () { var s = document.getElementById("splash"); if (s && !s.classList.contains("off")) setTimeout(function () { s.classList.add("off"); setTimeout(function () { s.remove(); }, 500); }, Math.max(0, 700 - (Date.now() - t0))); };
-  window.addEventListener("message", function (e) { if (e.data === "vrr-ready") fin(); }); setTimeout(fin, 45000);
+  var recu = false;
+  window.addEventListener("message", function (e) {
+    var d = e.data, sur = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin);
+    if (sur && d && d.type === "vrr-attente" && typeof d.doc === "string" && d.doc.length < 900000 && HEX.test(d.fond) && HEX.test(d.haut) && HEX.test(d.bas)) { recu = true; try { localStorage.setItem("attente", JSON.stringify({ k: k, doc: d.doc, fond: d.fond, haut: d.haut, bas: d.bas, titre: String(d.titre || "").slice(0, 40) })); } catch (x) {} f.style.background = d.haut; setTimeout(function () { teinte(d.bas, d.haut); }, AT ? 900 : 0); return; }
+    if (d === "vrr-ready") { if (!recu) { try { localStorage.removeItem("attente"); } catch (x) {} } fin(); }
+  }); setTimeout(fin, 45000);
   document.body.appendChild(f);
 } else {
   document.body.innerHTML = '<div class="msg"><img src="icon-512.png" alt=""><h2>Courses 2027</h2><p>Colle ton lien personnel (ou ta clé) :</p><input id="kk" style="width:100%;max-width:420px;padding:12px;border-radius:10px;border:0;font-size:16px" placeholder="https://...?k=..." autocomplete="off"><br><button id="ok" style="margin-top:12px;padding:12px 28px;border-radius:10px;border:0;background:#DB217C;color:#fff;font-size:16px;font-weight:600">Ouvrir</button><p style="opacity:.7;font-size:13px">Pas de lien ? Demande-le à Lio.</p></div>';
