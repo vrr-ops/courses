@@ -42,8 +42,14 @@ try { var QT = [["Caresser les pédales", 1], ["Faire le métier", 1], ["Faire l
   var qi = 0, qe = document.getElementById("qt"), qs = function () { var q = QT[qi % QT.length]; qe.innerHTML = "<b>« " + q[0] + " »</b><span>" + (q[1] === 2 ? "🏷️ #PLAKTA" : q[1] === 3 ? "🇧🇪 Vlaamse koerstaal" : q[1] ? "📖 Le dico vélo de maître Cyril" : "🚴 Expression du peloton") + "</span>"; }; qs();
   setInterval(function () { qe.classList.add("h"); setTimeout(function () { qi++; qs(); qe.classList.remove("h"); }, 400); }, 4500); } catch (e) {}
 var EXEC = "https://script.google.com/macros/s/AKfycbxP0YRI4owUyeYKMM5bCpvJO5xLARthFwtYw88OgzXyR-p05Rsg6lEUGZVY_IRm3KgAMg/exec";
-var k = new URLSearchParams(location.search).get("k");
-try { if (k) localStorage.setItem("k", k); else k = localStorage.getItem("k"); } catch (e) {}
+// Connexion par code : la session dure 30 jours (sa date est dans ses 8 premiers caracteres, le serveur fait foi). Le lien unique et l'icone reprennent la session la plus recente.
+var QP = new URLSearchParams(location.search), k = QP.get("k"), sv = null, SES = /^s[0-9a-f]{48}$/;
+var ne = function (t) { return parseInt(t.slice(1, 9), 16) * 1000; }, val = function (t) { return SES.test(t || "") && Date.now() - ne(t) < 30 * 864e5; };
+try { sv = localStorage.getItem("k"); } catch (e) {}
+if (sv === "connexion") sv = null;
+if (!k) k = sv;
+if (k === "connexion" || SES.test(k || "")) { if (QP.has("nouveau")) k = "connexion"; else if (val(sv) && !(val(k) && ne(k) > ne(sv))) k = sv; else if (!val(k)) k = "connexion"; }
+try { if (k && k !== "connexion") localStorage.setItem("k", k); else if (!k) localStorage.removeItem("k"); } catch (e) {}
 var HEX = /^#[0-9a-f]{6}$/i;
 try { var QI = JSON.parse(localStorage.getItem("qui") || "null"); localStorage.removeItem("attente"); if (QI && QI.k === k && QI.titre) document.getElementById("bv").textContent = QI.titre; } catch (e) {}
 if (k) {
@@ -54,6 +60,7 @@ if (k) {
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (d === "vrr-ready") { setTimeout(fin, 300); return; }
+    if (d && d.type === "vrr-session" && SES.test(d.k || "") && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) { try { localStorage.setItem("k", d.k); } catch (x) {} location.replace("./?k=" + d.k); return; }
     if (d && d.type === "vrr-attente" && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) && HEX.test(d.haut) && HEX.test(d.bas)) {
       if (!/[?&](apercu|vue)=/.test(location.search)) try { localStorage.setItem("qui", JSON.stringify({ k: k, titre: String(d.titre || "").slice(0, 40) })); } catch (x) {}
       setTimeout(function () { f.style.background = d.haut; document.querySelector('meta[name="theme-color"]').content = d.haut; document.documentElement.style.background = document.body.style.background = d.bas; }, 1200);
